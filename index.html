@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lingua Learn | Mini LMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell lms-shell">
+    <section class="device-frame lms-frame" aria-label="Lingua Learn LMS">
+      <header class="lms-topbar">
+        <div>
+          <p class="tiny-label">Lingua Learn</p>
+          <h2 id="topbar-title">Welcome</h2>
+        </div>
+        <div class="topbar-actions">
+          <button class="ghost-button" id="logout-btn" type="button" hidden>Logout</button>
+        </div>
+      </header>
+
+      <div class="screen-stack">
+        <section class="screen screen-active" id="auth-screen" data-screen="auth">
+          <article class="auth-card">
+            <div class="auth-brand">
+              <span class="hero-badge">Lingua Learn Studio</span>
+              <h1>Lingua Learn</h1>
+              <p class="subtitle">Learn first, then test yourself with guided quizzes.</p>
+            </div>
+
+            <div class="auth-tabs" role="tablist" aria-label="Authentication tabs">
+              <button class="ghost-button is-active" id="show-login-btn" type="button">Sign In</button>
+              <button class="ghost-button" id="show-signup-btn" type="button">Create Account</button>
+            </div>
+
+            <form id="login-form" class="auth-form form-visible" autocomplete="on">
+              <h2 class="auth-title">Welcome back</h2>
+              <p class="subtitle">Sign in to your Lingua Learn dashboard</p>
+
+              <p class="field-label role-label">Login As</p>
+              <div class="login-role-group" id="login-role-group">
+                <button class="role-button is-active" type="button" data-login-role="student">Student Login</button>
+                <button class="role-button" type="button" data-login-role="admin">Administrator Login</button>
+              </div>
+
+              <label class="field-label" for="login-username">Email / Username</label>
+              <input class="text-input" id="login-username" name="username" placeholder="name@example.com or username" required>
+              <label class="field-label" for="login-password">Password</label>
+              <input class="text-input" id="login-password" name="password" type="password" placeholder="Enter your password" required>
+              <button class="primary-button" type="submit">Login</button>
+              <p class="tiny-label" id="admin-login-note" hidden>Admin login: <strong>admin / admin123</strong></p>
+            </form>
+
+            <form id="signup-form" class="auth-form" hidden>
+              <h2 class="auth-title">Create your account</h2>
+              <p class="subtitle">Use this for normal student login.</p>
+              <label class="field-label" for="signup-name">Full name</label>
+              <input class="text-input" id="signup-name" name="name" placeholder="Your full name" required>
+              <label class="field-label" for="signup-username">Email / Username</label>
+              <input class="text-input" id="signup-username" name="username" placeholder="name@example.com" required>
+              <label class="field-label" for="signup-password">Password</label>
+              <input class="text-input" id="signup-password" name="password" type="password" placeholder="Minimum 4 characters" minlength="4" required>
+              <label class="field-label" for="signup-confirm">Confirm password</label>
+              <input class="text-input" id="signup-confirm" name="confirm" type="password" placeholder="Re-enter password" minlength="4" required>
+              <button class="primary-button" type="submit">Create account</button>
+            </form>
+
+            <p id="auth-message" class="subtitle" aria-live="polite"></p>
+          </article>
+        </section>
+
+        <section class="screen" id="user-dashboard-screen" data-screen="user-dashboard" aria-hidden="true">
+          <div class="screen-top">
+            <div class="hero-copy">
+              <span class="hero-badge">Learning Dashboard</span>
+              <h1 id="user-dashboard-title">Hi Learner</h1>
+              <p class="subtitle">Open a lesson, learn the content, then start the quiz.</p>
+            </div>
+          </div>
+
+          <section class="quick-stats">
+            <article class="stat-card">
+              <span class="tiny-label">Streak</span>
+              <strong id="user-streak">0</strong>
+            </article>
+            <article class="stat-card">
+              <span class="tiny-label">Badge</span>
+              <strong id="user-badge">Beginner</strong>
+            </article>
+            <article class="stat-card">
+              <span class="tiny-label">Progress</span>
+              <strong id="user-progress">0%</strong>
+            </article>
+          </section>
+
+          <section class="screen-section">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Languages</p>
+                <h2>Available tracks</h2>
+              </div>
+            </div>
+            <div class="card-list" id="user-language-list"></div>
+          </section>
+
+          <section class="screen-section compact-gap">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Summary</p>
+                <h2>Recent attempts</h2>
+              </div>
+            </div>
+            <div class="history-list" id="user-attempt-list"></div>
+          </section>
+        </section>
+
+        <section class="screen" id="lesson-learning-screen" data-screen="lesson-learning" aria-hidden="true">
+          <header class="screen-header">
+            <button class="icon-button" id="back-to-dashboard-btn" type="button" aria-label="Back">&larr;</button>
+            <div>
+              <p class="eyebrow" id="lesson-language-tag">Language</p>
+              <h2 id="lesson-title">Lesson title</h2>
+            </div>
+          </header>
+
+          <article class="highlight-card lesson-intro-card">
+            <h3>Lesson Overview</h3>
+            <p class="subtitle" id="lesson-description">Lesson description</p>
+            <p class="tiny-label lesson-flow-note">Learn -> Practice -> Test</p>
+          </article>
+
+          <article class="summary-card lesson-explanation-box">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Explanation</p>
+                <h2>Simple concept breakdown</h2>
+              </div>
+            </div>
+            <p class="subtitle" id="lesson-content"></p>
+          </article>
+
+          <article class="summary-card lesson-examples-box">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Examples</p>
+                <h2>Words and sentence examples</h2>
+              </div>
+            </div>
+            <ul class="text-list" id="lesson-examples"></ul>
+          </article>
+
+          <article class="summary-card lesson-tip-box">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Tip</p>
+                <h2>Important note for learner</h2>
+              </div>
+            </div>
+            <p class="subtitle" id="lesson-tips"></p>
+          </article>
+
+          <article class="difficulty-card">
+            <p class="tiny-label">Quiz difficulty</p>
+            <div class="difficulty-options" id="difficulty-options" role="group" aria-label="Select difficulty">
+              <button class="difficulty-button" type="button" data-difficulty="easy">Easy</button>
+              <button class="difficulty-button is-active" type="button" data-difficulty="medium">Medium</button>
+              <button class="difficulty-button" type="button" data-difficulty="hard">Hard</button>
+            </div>
+          </article>
+
+          <button class="primary-button" id="start-quiz-btn" type="button">Start Quiz</button>
+        </section>
+
+        <section class="screen" id="quiz-screen" data-screen="quiz" aria-hidden="true">
+          <header class="quiz-topbar">
+            <button class="icon-button" id="back-to-lesson-btn" type="button" aria-label="Back to lesson">&larr;</button>
+            <div class="quiz-progress-meta">
+              <span class="tiny-label" id="quiz-lesson-tag">Lesson</span>
+              <strong id="quiz-counter">1/5</strong>
+              <span class="tiny-label" id="quiz-difficulty-tag">Medium</span>
+            </div>
+            <div class="timer-pill">
+              <span class="tiny-label">Timer</span>
+              <strong id="timer-value">20s</strong>
+            </div>
+          </header>
+
+          <article class="question-panel">
+            <div class="question-progress">
+              <div class="progress-bar soft-bar">
+                <span id="quiz-progress-fill"></span>
+              </div>
+              <span id="feedback-text">Choose the best answer.</span>
+            </div>
+
+            <div class="question-copy">
+              <p class="eyebrow">Question</p>
+              <h2 id="question-text">Question text</h2>
+            </div>
+
+            <div class="option-list" id="option-list" role="list"></div>
+            <p class="answer-explanation" id="answer-explanation" hidden></p>
+          </article>
+
+          <button class="primary-button" id="next-btn" type="button" disabled>Next</button>
+        </section>
+
+        <section class="screen" id="result-screen" data-screen="result" aria-hidden="true">
+          <header class="screen-header">
+            <button class="icon-button" id="back-to-dashboard-from-result-btn" type="button" aria-label="Back to dashboard">&larr;</button>
+            <div>
+              <p class="eyebrow">Lesson complete</p>
+              <h2>Quiz result</h2>
+            </div>
+          </header>
+
+          <article class="result-hero" id="result-hero">
+            <div class="score-ring">
+              <div class="score-ring-inner">
+                <span class="tiny-label">Score</span>
+                <strong id="final-score">0%</strong>
+              </div>
+            </div>
+            <div class="result-copy">
+              <h3 id="result-title">Good effort</h3>
+              <p id="result-summary">Review explanations and keep improving.</p>
+            </div>
+          </article>
+
+          <section class="result-stats">
+            <article class="result-stat">
+              <span class="tiny-label">Correct</span>
+              <strong id="correct-count">0</strong>
+            </article>
+            <article class="result-stat">
+              <span class="tiny-label">Accuracy</span>
+              <strong id="accuracy-text">0%</strong>
+            </article>
+            <article class="result-stat">
+              <span class="tiny-label">Badge</span>
+              <strong id="result-badge">Beginner</strong>
+            </article>
+          </section>
+
+          <article class="summary-card">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Progress update</p>
+                <h2 id="result-language-line">Language - Lesson</h2>
+              </div>
+            </div>
+            <div class="progress-bar">
+              <span id="result-progress-fill"></span>
+            </div>
+            <p class="subtitle" id="result-progress-text">Progress saved.</p>
+            <p class="subtitle" id="improvement-text">Complete quizzes to track improvement.</p>
+          </article>
+
+          <div class="action-row">
+            <button class="secondary-button" id="retry-btn" type="button">Retry quiz</button>
+            <button class="primary-button" id="go-dashboard-btn" type="button">Go dashboard</button>
+          </div>
+        </section>
+
+        <section class="screen" id="admin-dashboard-screen" data-screen="admin-dashboard" aria-hidden="true">
+          <div class="screen-top">
+            <div class="hero-copy">
+              <span class="hero-badge">Admin Dashboard</span>
+              <h1>Manage LMS Content</h1>
+              <p class="subtitle">Add languages, lessons, learning material, and quiz questions.</p>
+            </div>
+          </div>
+
+          <section class="quick-stats">
+            <article class="stat-card">
+              <span class="tiny-label">Languages</span>
+              <strong id="admin-language-count">0</strong>
+            </article>
+            <article class="stat-card">
+              <span class="tiny-label">Lessons</span>
+              <strong id="admin-lesson-count">0</strong>
+            </article>
+            <article class="stat-card">
+              <span class="tiny-label">Questions</span>
+              <strong id="admin-question-count">0</strong>
+            </article>
+          </section>
+
+          <section class="screen-section">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Current data</p>
+                <h2>Languages and lessons</h2>
+              </div>
+            </div>
+            <div class="card-list" id="admin-language-list"></div>
+          </section>
+
+          <section class="screen-section compact-gap">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Add language</p>
+                <h2>New language track</h2>
+              </div>
+            </div>
+            <article class="summary-card">
+              <label class="field-label" for="admin-language-name">Language name</label>
+              <input class="text-input" id="admin-language-name" type="text" placeholder="Example: Italian">
+              <label class="field-label" for="admin-language-description">Description</label>
+              <textarea class="text-input text-area" id="admin-language-description" placeholder="Short description for learners"></textarea>
+              <button class="primary-button" id="add-language-btn" type="button">Add language</button>
+            </article>
+          </section>
+
+          <section class="screen-section compact-gap">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Add lesson</p>
+                <h2>Learning content + quiz</h2>
+              </div>
+            </div>
+            <article class="summary-card">
+              <label class="field-label" for="admin-lesson-language">Language</label>
+              <select class="text-input" id="admin-lesson-language"></select>
+              <label class="field-label" for="admin-lesson-title">Lesson title</label>
+              <input class="text-input" id="admin-lesson-title" type="text" placeholder="Example: Everyday greetings">
+              <label class="field-label" for="admin-lesson-description">Lesson description</label>
+              <textarea class="text-input text-area" id="admin-lesson-description" placeholder="What the lesson covers"></textarea>
+              <label class="field-label" for="admin-lesson-content">Learning content (text explanation)</label>
+              <textarea class="text-input text-area" id="admin-lesson-content" placeholder="Explain the topic in simple words"></textarea>
+              <label class="field-label" for="admin-lesson-examples">Examples (comma separated)</label>
+              <input class="text-input" id="admin-lesson-examples" type="text" placeholder="Hello, Good morning, How are you?">
+              <label class="field-label" for="admin-lesson-tips">Notes / tips</label>
+              <textarea class="text-input text-area" id="admin-lesson-tips" placeholder="Tip: Practice pronunciation daily"></textarea>
+            </article>
+
+            <article class="summary-card">
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">Question builder</p>
+                  <h2>Add quiz question</h2>
+                </div>
+              </div>
+              <label class="field-label" for="admin-question-text">Question</label>
+              <input class="text-input" id="admin-question-text" type="text">
+              <label class="field-label" for="admin-option-a">Option A</label>
+              <input class="text-input" id="admin-option-a" type="text">
+              <label class="field-label" for="admin-option-b">Option B</label>
+              <input class="text-input" id="admin-option-b" type="text">
+              <label class="field-label" for="admin-option-c">Option C</label>
+              <input class="text-input" id="admin-option-c" type="text">
+              <label class="field-label" for="admin-option-d">Option D</label>
+              <input class="text-input" id="admin-option-d" type="text">
+              <label class="field-label" for="admin-correct-answer">Correct answer</label>
+              <select class="text-input" id="admin-correct-answer">
+                <option value="0">Option A</option>
+                <option value="1">Option B</option>
+                <option value="2">Option C</option>
+                <option value="3">Option D</option>
+              </select>
+              <label class="field-label" for="admin-question-difficulty">Question difficulty</label>
+              <select class="text-input" id="admin-question-difficulty">
+                <option value="easy">Easy</option>
+                <option value="medium" selected>Medium</option>
+                <option value="hard">Hard</option>
+              </select>
+              <label class="field-label" for="admin-question-explanation">Explanation</label>
+              <textarea class="text-input text-area" id="admin-question-explanation"></textarea>
+              <button class="secondary-button" id="add-question-btn" type="button">Add question to lesson draft</button>
+              <div class="history-list" id="draft-question-list"></div>
+              <button class="primary-button" id="save-lesson-btn" type="button">Save lesson</button>
+            </article>
+          </section>
+        </section>
+      </div>
+
+      <p id="global-message" class="subtitle toast-message" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
